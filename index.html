@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dino Neon Odyssey</title>
+  <!-- Google Fonts: Orbitron for Sci-Fi/Synthwave look, Inter for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <!-- Visual Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Head-Up Display (HUD) -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div id="active-powerups"></div>
+      </div>
+      <div class="hud-right">
+        <div class="score-container">
+          <span class="label">SCORE</span>
+          <span id="current-score" class="value">00000</span>
+        </div>
+        <div class="score-container">
+          <span class="label">HIGH</span>
+          <span id="high-score" class="value">00000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen overlays -->
+
+    <!-- Main Menu Overlay -->
+    <div id="menu-overlay" class="overlay">
+      <h1 class="title neon-pulse">DINO NEON<br><span class="highlight">ODYSSEY</span></h1>
+      <p class="subtitle">A High-Speed Cyber-Runner Adventure</p>
+      
+      <div class="menu-buttons">
+        <button id="start-btn" class="btn btn-primary btn-glow">START MISSION</button>
+        <button id="leaderboard-btn" class="btn btn-secondary">LEADERBOARD</button>
+        <button id="settings-btn" class="btn btn-secondary">SETTINGS</button>
+      </div>
+
+      <div class="instructions">
+        <div><span class="key">SPACE</span> / <span class="key">↑</span> / <span class="key">W</span> : JUMP / DOUBLE JUMP</div>
+        <div><span class="key">↓</span> / <span class="key">S</span> : DUCK / FAST FALL</div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="game-over-overlay" class="overlay hidden">
+      <h2 class="game-over-title neon-red-pulse">CRITICAL DAMAGE</h2>
+      <p class="game-over-subtitle">SYSTEM REBOOT IN PROGRESS...</p>
+
+      <div class="results-panel">
+        <div class="final-score-box">
+          <span class="label">FINAL SCORE</span>
+          <span id="final-score" class="value glow-text">0</span>
+        </div>
+        <div id="new-high-score-badge" class="badge hidden">NEW HIGH SCORE!</div>
+      </div>
+
+      <!-- High Score Input Form -->
+      <div id="high-score-form" class="hidden">
+        <p>ENTER INITIALS FOR CYBER-LEADERBOARD:</p>
+        <div class="input-group">
+          <input type="text" id="player-initials" maxlength="3" placeholder="AAA" autocomplete="off">
+          <button id="submit-score-btn" class="btn btn-primary">SUBMIT</button>
+        </div>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="restart-btn" class="btn btn-primary btn-glow">DEVOPS REPLAY</button>
+        <button id="game-over-menu-btn" class="btn btn-secondary">MAIN MENU</button>
+      </div>
+    </div>
+
+    <!-- Leaderboard Modal (Overlay) -->
+    <div id="leaderboard-modal" class="modal-overlay hidden">
+      <div class="modal-content glass-panel">
+        <div class="modal-header">
+          <h2 class="neon-pulse">CYBER GRID RECORDS</h2>
+          <button id="close-leaderboard-btn" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <table id="leaderboard-table">
+            <thead>
+              <tr>
+                <th>RANK</th>
+                <th>PILOT</th>
+                <th>GRID SCORE</th>
+                <th>TIMESTAMP</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-list">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+          <div id="no-scores" class="hidden">NO TRANSMISSIONS YET...</div>
+        </div>
+        <div class="modal-footer">
+          <button id="reset-leaderboard-btn" class="btn btn-danger">WIPE DATABASE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal (Overlay) -->
+    <div id="settings-modal" class="modal-overlay hidden">
+      <div class="modal-content glass-panel">
+        <div class="modal-header">
+          <h2>SYSTEM PREFERENCES</h2>
+          <button id="close-settings-btn" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Audio Preferences -->
+          <div class="settings-group">
+            <h3>AUDIO SYSTEM</h3>
+            <div class="setting-row">
+              <label for="bgm-toggle">SYNTH BGM</label>
+              <input type="checkbox" id="bgm-toggle" class="toggle-switch" checked>
+            </div>
+            <div class="setting-row">
+              <label for="bgm-volume">BGM VOLUME</label>
+              <input type="range" id="bgm-volume" min="0" max="1" step="0.05" value="0.4">
+            </div>
+            <div class="setting-row">
+              <label for="sfx-toggle">CYBER SFX</label>
+              <input type="checkbox" id="sfx-toggle" class="toggle-switch" checked>
+            </div>
+            <div class="setting-row">
+              <label for="sfx-volume">SFX VOLUME</label>
+              <input type="range" id="sfx-volume" min="0" max="1" step="0.05" value="0.5">
+            </div>
+          </div>
+
+          <!-- Video Preferences -->
+          <div class="settings-group">
+            <h3>GRAPHICS CARD</h3>
+            <div class="setting-row">
+              <label for="theme-select">GRID GRID THEME</label>
+              <select id="theme-select" class="cyber-select">
+                <option value="synthwave">Synthwave Sunset</option>
+                <option value="cyberpunk">Cyberpunk Neon</option>
+                <option value="matrix">Midnight Matrix</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="particles-toggle">PARTICLE ENGINE</label>
+              <input type="checkbox" id="particles-toggle" class="toggle-switch" checked>
+            </div>
+            <div class="setting-row">
+              <label for="screen-shake-toggle">SCREEN SHAKE</label>
+              <input type="checkbox" id="screen-shake-toggle" class="toggle-switch" checked>
+            </div>
+            <div class="setting-row">
+              <label for="scanlines-toggle">CRT SCANLINES</label>
+              <input type="checkbox" id="scanlines-toggle" class="toggle-switch" checked>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scanline effect element -->
+    <div id="crt-scanlines" class="pointer-events-none"></div>
+  </div>
+
+  <!-- Game Scripts -->
+  <script src="audio.js"></script>
+  <script src="leaderboard.js"></script>
+  <script src="canvas.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
